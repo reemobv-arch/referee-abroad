@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { politePoll } from '../lib/politePoll.js'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, KanbanSquare, Plus, X, ChevronLeft, ChevronRight, Check } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
@@ -122,7 +123,7 @@ export default function SprintBoard({ phase = 1 }) {
       }
     }
     load()
-    const t = setInterval(async () => {
+    const stopPoll = politePoll(async () => {
       if (busy.current) return
       try {
         const r = await fetch(api)
@@ -132,8 +133,8 @@ export default function SprintBoard({ phase = 1 }) {
           const b = normalise(remote, isP2); localAt.current = b.updatedAt; setBoard(b)
         }
       } catch { /* ignore */ }
-    }, 6000)
-    return () => { alive = false; clearInterval(t) }
+    }, 10000)
+    return () => { alive = false; stopPoll() }
   }, [])
 
   const save = (b) => {

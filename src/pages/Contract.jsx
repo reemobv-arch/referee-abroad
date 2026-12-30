@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
+import { politePoll } from '../lib/politePoll.js'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronDown, Download, Eraser, Check } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
@@ -134,8 +135,8 @@ export default function Contract() {
       } catch { if (alive) setRemote({}) }
     }
     load()
-    const t = setInterval(load, 6000)
-    return () => { alive = false; clearInterval(t) }
+    const stopPoll = politePoll(load, 10000)
+    return () => { alive = false; stopPoll() }
   }, [])
 
   const c = offer && offer.contract
