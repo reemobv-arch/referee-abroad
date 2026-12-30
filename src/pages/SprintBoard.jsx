@@ -104,7 +104,10 @@ export default function SprintBoard({ phase = 1 }) {
           if (changed) { board.updatedAt = Date.now(); localAt.current = board.updatedAt; setBoard(board); save(board) }
           else { localAt.current = board.updatedAt; setBoard(board) }
         } else {
-          const b = makeSeed(isP2); localAt.current = b.updatedAt; setBoard(b); save(b)
+          // Never save a fresh seed over the shared board automatically: an empty
+          // answer can be a storage hiccup. Show the seed locally only; the first
+          // real edit saves it.
+          const b = makeSeed(isP2); b.updatedAt = 0; localAt.current = 0; setBoard(b); setStatus('local')
         }
       } catch {
         // Local fallback (e.g. dev without the serverless function).

@@ -23,6 +23,9 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const out = await redis(['GET', KEY])
+      // Surface storage errors instead of reporting an empty board: an empty
+      // answer makes the page seed a fresh board and save it over the real one.
+      if (out && out.error) return res.status(502).json({ error: `Storage error: ${String(out.error).slice(0, 200)}` })
       let board = null
       try { board = JSON.parse(out.result) } catch { /* empty */ }
       return res.status(200).json({ board })
@@ -33,7 +36,8 @@ export default async function handler(req, res) {
       if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = null } }
       const board = body && body.board
       if (!board || typeof board !== 'object') return res.status(400).json({ error: 'Missing board.' })
-      await redis(['SET', KEY, JSON.stringify(board)])
+      const w = await redis(['SET', KEY, JSON.stringify(board)])
+      if (w && w.error) return res.status(502).json({ error: `Storage error: ${String(w.error).slice(0, 200)}` })
       return res.status(200).json({ ok: true })
     }
 
